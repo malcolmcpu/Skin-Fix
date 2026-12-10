@@ -253,6 +253,95 @@ module.exports = function (app, passport, db, ObjectId) {
     );
   });
 
+  /*-------------------- ROUTES FOR PROVIDER EDITING THEIR OWN PRODUCTS --------------------*/
+  const EDIT_PRODUCT_CATEGORIES = [
+    'cleanser',
+    'treatment',
+    'moisturizer',
+    'sunscreen',
+  ];
+  const EDIT_PRODUCT_USAGES = ['AM + PM', 'AM', 'PM'];
+
+  //SERVING UP THE PRODUCT EDITING PAGE
+  app.get('/provider/products/:id/edit', isProvider, function (req, res) {
+    Product.findOne(
+      { _id: req.params.id, provider: req.user._id },
+      function (err, product) {
+        if (err || !product) return res.redirect('/provider/products');
+        res.render('edit-product.ejs', {
+          user: req.user,
+          product: product,
+          categories: EDIT_PRODUCT_CATEGORIES,
+          usages: EDIT_PRODUCT_USAGES,
+          skinTypes: EDIT_SKIN_TYPES,
+          concerns: EDIT_CONCERNS,
+        });
+      },
+    );
+  });
+
+  //SERVING UP ANY PRODUCT EDITS THAT WERE MADE BACK TO DATABASE
+  app.post('/provider/products/:id/edit', isProvider, function (req, res) {
+    Product.findOne(
+      { _id: req.params.id, provider: req.user._id },
+      function (err, product) {
+        if (err || !product) return res.redirect('/provider/products');
+
+        let name = (req.body.name || '').trim();
+
+        let skinTypes = req.body.skinTypes || [];
+        if (!Array.isArray(skinTypes)) skinTypes = [skinTypes];
+        skinTypes = skinTypes.filter(function (skinType) {
+          return EDIT_SKIN_TYPES.includes(skinType);
+        });
+
+        let concerns = req.body.concerns || [];
+        if (!Array.isArray(concerns)) concerns = [concerns];
+        concerns = concerns.filter(function (concern) {
+          return EDIT_CONCERNS.includes(concern);
+        });
+
+        if (
+          !name ||
+          !EDIT_PRODUCT_CATEGORIES.includes(req.body.category) ||
+          !EDIT_PRODUCT_USAGES.includes(req.body.usage) ||
+          skinTypes.length === 0
+        ) {
+          return res.redirect('/provider/products/' + product._id + '/edit');
+        }
+
+        product.name = name;
+        product.category = req.body.category;
+        product.usage = req.body.usage;
+        product.skinTypes = skinTypes;
+        product.concerns = concerns;
+        product.sensitiveSafe = req.body.sensitiveSafe === 'yes';
+        product.notes = (req.body.notes || '').trim();
+
+        product.save(function (err) {
+          if (err) {
+            console.log(err);
+            return res.redirect('/provider/products/' + product._id + '/edit');
+          }
+          res.redirect('/provider/products/');
+        });
+      },
+    );
+  });
+
+  //ROUTE FOR DELETING A PRODUCT
+  app.post('/provider/products/:id/delete', isProvider, function (req, res) {
+    Product.deleteOne(
+      { _id: req.params.id, provider: req.user._id },
+      function (err) {
+        if (err) {
+          console.log(err);
+        }
+        res.redirect('/provider/products');
+      },
+    );
+  });
+
   // PROFILE SECTION (leftover from the template) =========================
   app.get('/profile', isLoggedIn, function (req, res) {
     db.collection('messages')

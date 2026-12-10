@@ -1,0 +1,54 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SkinFix</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@3.4.1/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<%- include('partials/navbar-provider') %>
+<div class="container">
+
+    <div class="page-header text-center">
+        <h1>Your Clients</h1>
+        <p>Clients who chose you as their provider.</p>
+    </div>
+
+    <% if (clients.length === 0) { %>
+        <div class="well text-center">
+            <p>No clients have chosen you yet.</p>
+        </div>
+    <% } else { %>
+        <div class="panel panel-default">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Skin type</th>
+                        <th>Concerns</th>
+                        <th>Sensitive</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% for (let i = 0; i < clients.length; i++) { %>
+                        <tr>
+                            <td><%= clients[i].name %></td>
+                            <td><%= clients[i].local.email %></td>
+                            <td><%= clients[i].skinType %></td>
+                            <td><%= clients[i].concerns.length > 0 ? clients[i].concerns.join(', ') : '-' %></td>
+                            <td><%= clients[i].sensitive ? 'yes' : 'no' %></td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    <% } %>
+
+</div>
+<%- include('partials/footer') %>
+</body>
+</html>

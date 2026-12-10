@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SkinFix</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@3.4.1/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<%- include('partials/navbar-provider') %>
+<div class="container">
+
+    <div class="page-header text-center">
+        <h1>Your Products</h1>
+        <p>Hi <%= user.name %>! These are the products you've added.</p>
+    </div>
+
+    <% if (products.length === 0) { %>
+        <div class="well text-center">
+            <p>You haven't added any products yet.</p>
+            <a href="/provider/products/new" class="btn btn-warning">Add your first product</a>
+        </div>
+    <% } else { %>
+        <div class="panel panel-default">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Use</th>
+                        <th>Skin types</th>
+                        <th>Concerns</th>
+                        <th>Sensitive-safe</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% for (let i = 0; i < products.length; i++) { %>
+                        <tr>
+                            <td><%= products[i].name %></td>
+                            <td><%= products[i].category %></td>
+                            <td><%= products[i].usage %></td>
+                            <td><%= products[i].skinTypes.join(', ') %></td>
+                            <td><%= products[i].concerns.length > 0 ? products[i].concerns.join(', ') : '-' %></td>
+                            <td><%= products[i].sensitiveSafe ? 'yes' : 'no' %></td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    <% } %>
+
+</div>
+<%- include('partials/footer') %>
+</body>
+</html>

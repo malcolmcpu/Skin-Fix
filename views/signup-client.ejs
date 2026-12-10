@@ -1,0 +1,115 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SkinFix</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@3.4.1/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="container">
+<div class="col-sm-6 col-sm-offset-3">
+
+    <h1><span class="fa fa-user"></span> Client Signup</h1>
+
+    <div class="well">
+
+        <% if (message.length > 0) { %>
+            <div class="alert alert-danger"><%= message %></div>
+        <% } %>
+
+        <% if (providers.length === 0) { %>
+            <div class="alert alert-warning">No providers have signed up yet. A provider needs to create an account first.</div>
+        <% } %>
+
+        <form action="/signup/client" method="post" enctype="multipart/form-data">
+            <!--SET UP CONDITIONAL LOGIC FOR DISPLAYING MESSAGE-->
+            <% if (message.length > 0) { %>
+                <div class="alert alert-danger"> <%= message%> </div>
+            <% } %>
+
+            <input type="hidden" name="role" value="client">
+
+            <div class="form-group">
+                <label>Name</label>
+                <input type="text" class="form-control" name="name" required>
+            </div>
+
+            <div class="form-group">
+                <label>Email</label>
+                <input type="text" class="form-control" name="email" required>
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" class="form-control" name="password" required>
+            </div>
+
+            <div class="form-group">
+                <label>Zip Code</label>
+                <input type="text" class="form-control" name="zipCode" id="zipCode" autocomplete="postal-code" maxlength="5" required>
+            </div>
+
+            <div class="form-group">
+                <label>Skin type</label>
+                <select name="skinType" class="form-control" required>
+                    <option value="">Choose one...</option>
+                    <option value="oily">Oily</option>
+                    <option value="dry">Dry</option>
+                    <option value="combination">Combination</option>
+                    <option value="normal">Normal</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Main concerns (pick any)</label>
+                <div class="checkbox"><label><input type="checkbox" name="concerns" value="acne"> Acne</label></div>
+                <div class="checkbox"><label><input type="checkbox" name="concerns" value="dryness"> Dryness</label></div>
+                <div class="checkbox"><label><input type="checkbox" name="concerns" value="redness"> Redness</label></div>
+                <div class="checkbox"><label><input type="checkbox" name="concerns" value="dullness"> Dullness</label></div>
+                <div class="checkbox"><label><input type="checkbox" name="concerns" value="aging"> Aging</label></div>
+            </div>
+
+            <div class="form-group">
+                <label>Is your skin sensitive?</label>
+                <div class="radio"><label><input type="radio" name="sensitive" value="no" checked> No</label></div>
+                <div class="radio"><label><input type="radio" name="sensitive" value="yes"> Yes</label></div>
+            </div>
+
+            <div class="form-group">
+                <label>Your provider</label>
+                <select name="provider" class="form-control" required>
+                    <option value="">Choose a provider...</option>
+                    <% for (let i = 0; i < providers.length; i++) { %>
+                        <option value="<%= providers[i]._id %>"><%= providers[i].businessName || providers[i].name %></option>
+                    <% } %>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <p>Share uploaded photos with your provider for your consultation</p>
+
+                <label>Left Side of Face:</label>
+                <input type="file" name="photo1" accept="image/jpeg,image/png,image/jpg" class="form-control">
+
+                <label>Front of Face:</label>
+                <input type="file" name="photo2" accept="image/jpeg,image/png,image/jpg" class="form-control">
+
+                <label>Right Side of Face:</label>
+                <input type="file" name="photo3" accept="image/jpeg,image/png,image/jpg" class="form-control">
+            </div>
+
+            <button type="submit" class="btn btn-warning btn-lg">Sign up</button>
+        </form>
+
+        <hr>
+        <p>Already have an account? <a href="/login">Login</a></p>
+        <p>Or <a href="/choose">go back</a>.</p>
+
+    </div>
+</div>
+</div>
+</body>
+</html>

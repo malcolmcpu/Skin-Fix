@@ -27,6 +27,17 @@
         </p>
     </div>
 
+    <!-- BLOCK HOUSING THE LOGIC FOR DISPLAYING CLIENT PHOTOS -->
+    <!--
+    <% if (user.photos.length > 0) { %>
+    <div class="col-sm-8 col-sm-offset-2 text-center">
+        <% user.photos.forEach(function(photo) { %>
+            <img src="<%= photo.url %>" alt="Your skin photo upload" style="max-width: 160px; border-radius: 8px; margin-right: 8px;">
+        <% }); %>
+    </div>
+    <% } %>
+    -->
+
     <div class="col-sm-8 col-sm-offset-2">
 
         <% let steps = ['cleanser', 'treatment', 'moisturizer', 'sunscreen']; %>
@@ -46,15 +57,30 @@
             </div>
         <% } %>
 
+        <% if (dermOffices.length) { %>
+            <div class="page-header text-center">
+            <h2>For adverse reactions or skin emergencies to any recommended products, seek care at the following practices:</h2>
+        </div>
+        <!-- LOGIC BLOCK FOR DISPLAYING DERMATOLOGY OFFICES -->
+         <div class="text-center" id="derm-recommends">
+            <% if (dermOffices.length) { %>
+            
+                <% for (let i = 0; i < 4; i++) { %>
+                    <h3><strong><%= dermOffices[i].properties.name %></strong></h3>
+                    <h5><%= dermOffices[i].properties.housenumber %> <%= dermOffices[i].properties.street %></h5>
+                    <h5><%= dermOffices[i].properties.contact.phone%></h5>
+                    <h5><a href="<%= dermOffices[i].properties.datasource.raw.website%>" target="_blank">Office Website</a></h5>
+
+                <% } %>
+            
+            <% } %>
+            
+         </div>
+        <% } %> 
+        
     </div>
 
-    <% if (user.photos.length > 0) { %>
-    <div>
-        <% user.photos.forEach(function(photo) { %>
-            <img src="<%= photo.url %>" alt="Your skin photo upload" style="max-width: 160px; border-radius: 8px; margin-right: 8px;">
-        <% }); %>
-    </div>
-    <% } %>
+    
 </div>
 <%- include('partials/footer') %>
 </body>

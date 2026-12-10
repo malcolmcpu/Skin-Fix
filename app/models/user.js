@@ -28,6 +28,7 @@ let userSchema = mongoose.Schema({
     type: String,
     trim: true,
   },
+  providerVerified: { type: Boolean, default: false },
 });
 
 // generating a hash

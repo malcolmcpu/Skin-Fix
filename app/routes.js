@@ -3,7 +3,7 @@ let Product = require('./models/product');
 // const cloudinary = require('../config/cloudinary');
 const upload = require('./multer');
 const uploadAllPhotos = require('./uploadAllPhotos');
-const user = require('./models/user');
+const grabDerms = require('./grabDerms');
 
 module.exports = function (app, passport, db, ObjectId) {
   // normal routes ===============================================================
@@ -30,10 +30,25 @@ module.exports = function (app, passport, db, ObjectId) {
   /*-------------------------------- CLIENT SECTION --------------------------------*/
 
   // client dashboard: the routine built from their provider's products
+
   // SERVING UP THE LOGGED IN CLIENT PAGE/DASHBOARD
   app.get('/client/dashboard', isClient, function (req, res) {
-    User.findById(req.user.provider, function (err, provider) {
+    User.findById(req.user.provider, async function (err, provider) {
       if (err) return console.log(err);
+
+      //RETRIEVING API SEARCH RESULTS TO DISPLAY INTO CLIENT DASHBOARD VIEW
+      let dermOffices = [];
+      if (req.user?.providerVerified) {
+        try {
+          dermOffices = await grabDerms(req.user.zipCode);
+          dermOffices = dermOffices.filter(
+            (office) => office.properties.contact?.phone,
+          );
+          console.log(dermOffices);
+        } catch (err) {
+          console.error('Derm Lookup Failed: ', err.message);
+        }
+      }
 
       // request for matching products set up for proper products to display
       Product.find({ provider: req.user.provider })
@@ -46,6 +61,7 @@ module.exports = function (app, passport, db, ObjectId) {
             user: req.user,
             provider: provider,
             routine: routine,
+            dermOffices: dermOffices,
           });
         });
     });
@@ -219,6 +235,8 @@ module.exports = function (app, passport, db, ObjectId) {
         client.concerns = concerns.filter(function (concern) {
           return EDIT_CONCERNS.includes(concern);
         });
+        //PROVIDER SAVING CLIENT EDITS, WILL ACTIVATE "providerVerified" which will make suggested dermatology offices visible in client dashboard
+        client.providerVerified = true;
 
         client.save(function (err) {
           if (err) {

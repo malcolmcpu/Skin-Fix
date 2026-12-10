@@ -44,7 +44,7 @@ module.exports = function (app, passport, db, ObjectId) {
           dermOffices = dermOffices.filter(
             (office) => office.properties.contact?.phone,
           );
-          console.log(dermOffices);
+          //console.log(dermOffices);
         } catch (err) {
           console.error('Derm Lookup Failed: ', err.message);
         }
@@ -92,6 +92,10 @@ module.exports = function (app, passport, db, ObjectId) {
     req.user.sensitive = req.body.sensitive === 'yes';
     req.user.provider = req.body.provider;
     req.user.zipCode = req.body.zipCode;
+
+    //ANY TIME THE CLIENT EDITS OR MAKES CHANGES, THEIR "providerVerified" is set back to false
+    req.user.providerVerified = false;
+    console.log(req.user);
 
     req.user.save(function (err) {
       if (err) {
